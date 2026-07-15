@@ -1,0 +1,28 @@
+AI Business Decision Support System (BDSS)
+Complete Project Specification
+Goal
+Develop a free cloud-based AI BDSS using open-source tools.
+Tech Stack
+Frontend: React+Vite+TailwindBackend: Node.js+ExpressDB: PostgreSQL(Supabase Free) or MongoDB AtlasAI: Ollama + Llama3.1/GemmaDeploy: Vercel, Render, Supabase
+Modules
+Authentication, Dashboard, Sales, Inventory, Customers, Employees, Finance, AI Decision Engine, Analytics, Reports, Notifications, Settings
+Database Tables
+Users, Employees, Customers, Products, Categories, Suppliers, Inventory, Sales, Invoices, Payments, Expenses, Reports, Notifications, AI Logs, Settings, Audit Logs
+Folder Structure
+BDSS/ frontend/ backend/ database/ ai/ docs/ api/ docker/ .github/
+Security
+JWT, Helmet, Rate Limiter, Validation, Password Hashing, SQL Injection Protection, XSS Protection, CORS
+Deployment
+Frontend: VercelBackend: RenderDatabase: Supabase
+Antigravity Setup
+Install Git, Node.js LTS, VS Code, Docker(optional), Ollama.Run: ollama pull llama3.1:8b
+Deliverables
+Responsive UI
+GitHub-ready code
+Docker support
+README
+API Docs
+Architecture Diagram
+ER Diagram
+Flow Chart
+User Manual

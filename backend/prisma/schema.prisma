@@ -1,0 +1,195 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  passwordHash String
+  role         String     @default("STAFF") // ADMIN, MANAGER, STAFF
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  employee     Employee?
+  sales        Sale[]
+  auditLogs    AuditLog[]
+}
+
+model Employee {
+  id        Int      @id @default(autoincrement())
+  userId    Int?     @unique
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name      String
+  email     String   @unique
+  phone     String?
+  position  String
+  salary    Float
+  hireDate  DateTime @default(now())
+  status    String   @default("Active") // Active, Terminated, Suspended
+  avatar    String?  // Base64 encoded profile picture
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Customer {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String?  @unique
+  phone     String?
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sales     Sale[]
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+}
+
+model Supplier {
+  id            Int       @id @default(autoincrement())
+  name          String    @unique
+  contactPerson String?
+  email         String?
+  phone         String?
+  address       String?
+  products      Product[]
+  createdAt     DateTime  @default(now())
+}
+
+model Product {
+  id          Int           @id @default(autoincrement())
+  name        String
+  sku         String        @unique
+  description String?
+  price       Float
+  cost        Float
+  status      String        @default("ACTIVE") // ACTIVE, INACTIVE, DISCONTINUED
+  categoryId  Int
+  category    Category      @relation(fields: [categoryId], references: [id])
+  supplierId  Int
+  supplier    Supplier      @relation(fields: [supplierId], references: [id])
+  inventory   Inventory?
+  saleItems   SaleItem[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Inventory {
+  id            Int      @id @default(autoincrement())
+  productId     Int      @unique
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity      Int      @default(0)
+  minStockLevel Int      @default(10)
+  maxStockLevel Int      @default(100)
+  location      String?
+  lastUpdated   DateTime @default(now()) @updatedAt
+}
+
+model Sale {
+  id            Int           @id @default(autoincrement())
+  customerId    Int?
+  customer      Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  userId        Int
+  user          User          @relation(fields: [userId], references: [id])
+  totalAmount   Float
+  tax           Float         @default(0.0)
+  discount      Float         @default(0.0)
+  paymentStatus String        @default("UNPAID") // PAID, PARTIAL, UNPAID
+  items         SaleItem[]
+  invoice       Invoice?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model SaleItem {
+  id        Int     @id @default(autoincrement())
+  saleId    Int
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Float
+}
+
+model Invoice {
+  id            Int           @id @default(autoincrement())
+  saleId        Int           @unique
+  sale          Sale          @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  invoiceNumber String        @unique
+  status        String        @default("SENT") // SENT, PAID, OVERDUE, CANCELLED
+  dueDate       DateTime
+  payments      Payment[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Payment {
+  id             Int      @id @default(autoincrement())
+  invoiceId      Int
+  invoice        Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amount         Float
+  paymentMethod  String   // Cash, Card, Bank Transfer, UPI
+  transactionRef String?
+  createdAt      DateTime @default(now())
+}
+
+model Expense {
+  id          Int           @id @default(autoincrement())
+  category    String        // Marketing, Rent, Utilities, Salaries, Inventory, Other
+  amount      Float
+  description String?
+  date        DateTime      @default(now())
+  status      String        @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt   DateTime      @default(now())
+}
+
+model Report {
+  id          Int      @id @default(autoincrement())
+  name        String
+  type        String   // Sales, Inventory, Financial, Audit
+  format      String   // PDF, CSV
+  generatedBy String
+  fileUrl     String
+  createdAt   DateTime @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  message   String
+  type      String   // Low Stock, High Expense, Security Alert, System
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AILog {
+  id            Int      @id @default(autoincrement())
+  prompt        String
+  response      String
+  moduleContext String   // SalesForecast, InventoryRestock, ExpenseAnomaly
+  createdAt     DateTime @default(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  tableName String
+  recordId  Int?
+  timestamp DateTime @default(now())
+}
+
+model Settings {
+  id        Int      @id @default(autoincrement())
+  key       String
+  value     String
+}
